@@ -7,9 +7,8 @@ Before submitting the assignment, describe here in a few sentences what you woul
 
 1. Voice narration using text-to-speech API to read stories aloud
 2. Interactive story elements where children make choices affecting the outcome
-3. Illustration generation using DALL-E for picture book style images
-4. Story save/continue feature for multi-session storytelling
-5. Parent dashboard for content preferences and theme tracking
+3. Story save/continue feature for multi-session storytelling
+4. Parent dashboard for content preferences and theme tracking
 """
 
 from typing import Optional, Tuple
