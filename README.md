@@ -2,6 +2,12 @@
 
 A multi-agent system that generates high-quality bedtime stories for children ages 5-10, featuring an LLM judge for quality evaluation and DALL-E illustration generation.
 
+<p align="center">
+  <img src="assets/demo.png" alt="UI Demo" width="600">
+  <br>
+  <em>UI Demo</em>
+</p>
+
 ## Quick Start
 
 ```bash
