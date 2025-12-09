@@ -75,29 +75,41 @@
 │                                                                             │
 │   Quality Scores: ⭐⭐⭐⭐⭐⭐⭐⭐ (8.2/10)                                   │
 │                                                                             │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           USER FEEDBACK LOOP                                │
-│                                                                             │
-│   [1] I love it!        [5] Make it calmer                                 │
-│   [2] Make it shorter   [6] Add more dialogue                              │
-│   [3] Make it longer    [7] Change the ending                              │
-│   [4] More exciting     [8] Custom feedback                                │
-│                                                                             │
-│                    (loops back to Generator if changes requested)           │
-└─────────────────────────────────────────────────────────────────────────────┘
+└──────────────────────┬──────────────────────────┬───────────────────────────┘
+                       │                          │
+                       ▼                          ▼
+┌──────────────────────────────────┐  ┌───────────────────────────────────────┐
+│      USER FEEDBACK LOOP          │  │         ILLUSTRATION (Optional)       │
+│                                  │  │                                       │
+│  [Shorter] [Longer]              │  │  ┌─────────────────┐                  │
+│  [More exciting] [Calmer]        │  │  │ SCENE EXTRACTOR │ Extract key     │
+│  [Custom feedback]               │  │  │   (GPT-3.5)     │ visual moment   │
+│                                  │  │  └────────┬────────┘                  │
+│  (loops back to Generator)       │  │           │                           │
+│                                  │  │           ▼                           │
+└──────────────────────────────────┘  │  ┌─────────────────┐                  │
+                                      │  │  ILLUSTRATOR    │ Generate image  │
+                                      │  │   (DALL-E 3)    │ watercolor style│
+                                      │  └────────┬────────┘                  │
+                                      │           │                           │
+                                      │           ▼                           │
+                                      │  ┌─────────────────┐                  │
+                                      │  │  Story Image    │                  │
+                                      │  │  (1024x1024)    │                  │
+                                      │  └─────────────────┘                  │
+                                      └───────────────────────────────────────┘
 ```
 
 ## Component Summary
 
-| Component   | Purpose                                      | LLM Calls |
-|-------------|----------------------------------------------|-----------|
-| Classifier  | Categorize story request into 8 types        | 1         |
-| Generator   | Create story with arc structure              | 1 per gen |
-| Judge       | Evaluate story on 6 quality dimensions       | 1 per gen |
-| Improver    | Feed judge feedback to regenerate            | 0 (reuses Generator) |
+| Component       | Purpose                                | Model     | Calls |
+|-----------------|----------------------------------------|-----------|-------|
+| Classifier      | Categorize story request into 8 types  | GPT-3.5   | 1     |
+| Generator       | Create story with arc structure        | GPT-3.5   | 1+    |
+| Judge           | Evaluate story on 6 quality dimensions | GPT-3.5   | 1+    |
+| Improver        | Feed judge feedback to regenerate      | -         | 0     |
+| Scene Extractor | Extract key visual moment for image    | GPT-3.5   | 1     |
+| Illustrator     | Generate picture book illustration     | DALL-E 3  | 1     |
 
 ## Story Arc Structure
 
@@ -114,3 +126,10 @@
 - Overall average score >= 6.5
 - Age appropriateness >= 7
 - No individual score below 5
+
+## Illustration Style
+
+- Soft watercolor, warm colors
+- Whimsical, child-friendly characters
+- No text in image
+- Suitable for bedtime storybook
