@@ -1,50 +1,141 @@
-# Hippocratic AI Coding Assignment
-Welcome to the [Hippocratic AI](https://www.hippocraticai.com) coding assignment
+# Bedtime Story Generator
 
-## Instructions
-The attached code is a simple python script skeleton. Your goal is to take any simple bedtime story request and use prompting to tell a story appropriate for ages 5 to 10.
-- Incorporate a LLM judge to improve the quality of the story
-- Provide a block diagram of the system you create that illustrates the flow of the prompts and the interaction between judge, storyteller, user, and any other components you add
-- Do not change the openAI model that is being used. 
-- Please use your own openAI key, but do not include it in your final submission.
-- Otherwise, you may change any code you like or add any files
+A multi-agent system that generates high-quality bedtime stories for children ages 5-10, featuring an LLM judge for quality evaluation and DALL-E illustration generation.
 
----
+## Quick Start
 
-## Rules
-- This assignment is open-ended
-- You may use any resources you like with the following restrictions
-   - They must be resources that would be available to you if you worked here (so no other humans, no closed AIs, no unlicensed code, etc.)
-   - Allowed resources include but not limited to Stack overflow, random blogs, chatGPT et al
-   - You have to be able to explain how the code works, even if chatGPT wrote it
-- DO NOT PUSH THE API KEY TO GITHUB. OpenAI will automatically delete it
+```bash
+# 1. Install
+pip install -r requirements.txt
+
+# 2. Set API key (create .env file or export)
+echo "OPENAI_API_KEY=your_key_here" > .env
+
+# 3. Run
+streamlit run app.py    # Web UI (recommended)
+python main.py          # CLI
+```
 
 ---
 
-## What does "tell a story" mean?
-It should be appropriate for ages 5-10. Other than that it's up to you. Here are some ideas to help get the brain-juices flowing!
-- Use story arcs to tell better stories
-- Allow the user to provide feedback or request changes
-- Categorize the request and use a tailored generation strategy for each category
+## Features
+
+### Story Categories
+Auto-classifies requests into 8 categories:
+| Category | Description |
+|----------|-------------|
+| Adventure | Quests, exploration |
+| Fantasy | Magic, mythical creatures |
+| Friendship | Making friends, teamwork |
+| Educational | Learning concepts |
+| Animal | Animal main characters |
+| Family | Family relationships |
+| Nature | Environment, seasons |
+| Mystery | Simple puzzles, clues |
+
+### LLM Judge
+Evaluates stories on 6 dimensions (stories <6.5/10 auto-regenerate):
+- Age Appropriateness, Story Structure, Engagement
+- Educational Value, Language Complexity, Positive Messaging
+
+### DALL-E Illustrations
+Generates picture book style illustrations for each story.
+
+### User Feedback
+Refine stories: Shorter, Longer, More exciting, Calmer, or custom feedback.
 
 ---
 
-## How will I be evaluated
-Good question. We want to know the following:
-- The efficacy of the system you design to create a good story
-- Are you comfortable using and writing a python script
-- What kinds of prompting strategies and agent design strategies do you use
-- Are the stories your tool creates good?
-- Can you understand and deconstruct a problem
-- Can you operate in an open-ended environment
-- Can you surprise us
+## Example Prompts
+
+```
+"A brave rabbit exploring a mysterious forest"          → Adventure
+"A princess who can talk to dragons"                    → Fantasy
+"A shy penguin's first day at school"                   → Friendship
+"A raindrop's journey through the water cycle"          → Educational
+"A fox helping animals prepare for winter"              → Animal
+"A boy becoming a big brother"                          → Family
+"A seed growing through the seasons"                    → Nature
+"Finding grandma's lost recipe in the attic"            → Mystery
+```
 
 ---
 
-## Other FAQs
-- How long should I spend on this? 
-No more than 2-3 hours
-- Can I change what the input is? 
-Sure
-- How long should the story be?
-You decide
+## Techniques for Story Quality
+
+### 1. Multi-Agent Architecture
+```
+User Request → Classifier → Generator → Judge → [Improve] → Final Story
+```
+Each agent has optimized temperature: Classifier (0.1), Generator (0.8), Judge (0.2).
+
+### 2. Structured Prompting
+- **Story Arc**: Opening → Rising Action → Climax → Falling Action → Resolution
+- **Category Guidelines**: Tailored instructions per genre
+- **Age Constraints**: 400-600 words, simple vocabulary, no scary content, calming endings
+
+### 3. Few-Shot Style Exemplars
+Style snippets (not full stories) guide tone without limiting creativity:
+```
+Opening:  "In a cozy burrow beneath the old oak tree..."
+Dialogue: "But I'm scared," whispered Pip. "Then I'll catch you," said Mama.
+Sensory:  "The leaves crunched like crispy cereal under her tiny paws."
+```
+
+### 4. LLM Judge with Rubric
+| Criterion | Target | Rationale |
+|-----------|--------|-----------|
+| Age Appropriateness | ≥7 | Safe content |
+| Story Structure | ≥6 | Coherent narrative |
+| Engagement | ≥6 | Holds attention |
+| Language Complexity | 6-8 | Age-appropriate |
+
+**Threshold**: Overall ≥6.5, no score <5
+
+### 5. Iterative Improvement
+Failed stories get specific feedback injected into regeneration (max 3 iterations).
+
+### 6. Human-in-the-Loop
+Users can refine with preset or custom feedback after generation.
+
+---
+
+## Project Structure
+
+```
+├── main.py / app.py      # CLI / Web UI
+├── src/
+│   ├── models.py         # Data classes
+│   ├── llm_client.py     # OpenAI wrapper
+│   ├── classifier.py     # Category classification
+│   ├── generator.py      # Story generation
+│   ├── judge.py          # Quality evaluation
+│   ├── pipeline.py       # Orchestration
+│   ├── illustrator.py    # DALL-E illustration
+│   └── prompts/          # Prompt templates
+└── diagrams/             # Architecture diagram
+```
+
+---
+
+## System Architecture
+
+See [diagrams/system_diagram.md](diagrams/system_diagram.md) for the full block diagram.
+
+```
+User Request → Classifier → Generator → Judge → [Improve Loop] → Final Story
+                                                       ↓
+                                               Illustrator (DALL-E)
+                                                       ↓
+                                                 Story Image
+```
+
+---
+
+## Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| API key not found | Create `.env` with `OPENAI_API_KEY=...` |
+| Module not found | Run from project root directory |
+| Slow generation | Normal: 3-4 API calls per story |
